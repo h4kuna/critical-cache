@@ -11,6 +11,9 @@ use function ord;
 final class RandomGeneratorMock implements RandomGeneratorInterface
 {
 
+	/**
+	 * @var int<0, max>
+	 */
 	private int $counter = 0;
 
 	public function __construct(private ?DataSetEntity $dataSet = null)
@@ -27,6 +30,7 @@ final class RandomGeneratorMock implements RandomGeneratorInterface
 	/**
 	 * 0 => A, 25 => Z, 26 => AA, 27 => AB, ... like string increment before PHP 8.5
 	 *
+	 * @param int<0, max> $number
 	 * @return non-empty-string
 	 */
 	private static function toLetters(int $number): string
