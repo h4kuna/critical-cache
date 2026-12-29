@@ -31,7 +31,9 @@ final readonly class PauseAfterUse implements PauseAfterUseContract
 				$value = $cache->get($key);
 
 				if ($value !== null) {
-					return $value;
+					if ($pauseService->isPauseOver($value) === false) {
+						return $value;
+					}
 				}
 
 				$value = $pauseService->execute();

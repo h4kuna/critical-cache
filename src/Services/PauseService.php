@@ -41,6 +41,11 @@ abstract class PauseService implements PauseServiceInterface
 		return $this->pauseSeconds;
 	}
 
+	public function isPauseOver(mixed $value): bool
+	{
+		return $value <= $this->clock->now();
+	}
+
 	public function wait(mixed $value): bool
 	{
 		Sleep::seconds(
