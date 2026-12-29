@@ -13,6 +13,10 @@ interface ValidityAwareCacheContract
 
 	public function delete(string $key): void;
 
+	/**
+	 * Relative $validTo (seconds, DateInterval) is counted from $validFrom if it is in the future, otherwise from now.
+	 * Absolute $validTo (DateTimeInterface) is used as is.
+	 */
 	public function set(
 		string $key,
 		int|DateInterval|DateTimeInterface $validTo,

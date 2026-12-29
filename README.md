@@ -170,6 +170,8 @@ $validityAwareCache->set('bar', 3600, 300, 'lorem'); // 'lorem' is valid in 5 mi
 $validityAwareCache->delete('bar');
 ```
 
+A relative end (seconds, `DateInterval`) is counted from the start of the window, an absolute one (`DateTimeInterface`) is used as is.
+
 ## [TokenService](src/Services/TokenService.php)
 
 The service generates a token and keeps it for a defined time. The token can be used only once.

@@ -2,12 +2,14 @@
 
 namespace h4kuna\CriticalCache\Tests\Unit\Caching;
 
+use DateInterval;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use h4kuna\CriticalCache\Caching\ValidityAware\TimeRangeEncoder;
 use h4kuna\CriticalCache\Caching\ValidityAwareCache;
+use h4kuna\CriticalCache\Exceptions\LogicException;
 use h4kuna\CriticalCache\Nette\Storage\MemoryTtlStorage;
 use h4kuna\CriticalCache\Tests\Mock\ClockMutable;
 use Nette\Bridges\Psr\PsrCacheAdapter;
@@ -23,8 +25,7 @@ final class ValidityAwareCacheTest extends TestCase
 	public function testBasic(): void
 	{
 		$nowMutable = new DateTime('2020-12-30 13:14:15');
-		$clock = new ClockMutable($nowMutable);
-		$service = new ValidityAwareCache(new PsrCacheAdapter(new MemoryTtlStorage($clock)), $clock, new TimeRangeEncoder($clock));
+		$service = self::createService($nowMutable);
 
 		Assert::null($service->get('foo')->value);
 
@@ -49,6 +50,47 @@ final class ValidityAwareCacheTest extends TestCase
 		Assert::equal(self::date('2020-12-30 13:14:20'), self::date($service->get('foo')->to));
 		$nowMutable->modify('+2 second');
 		Assert::false($service->get('foo')->isValid(), 'after expire');
+	}
+
+	public function testAbsoluteValidToIsNotShifted(): void
+	{
+		$service = self::createService(new DateTime('2020-12-30 10:00:00'));
+
+		$service->set('foo', new DateTimeImmutable('2020-12-30 12:00:00'), new DateTimeImmutable('2020-12-30 11:00:00'));
+
+		Assert::same(self::date('2020-12-30 11:00:00'), self::date($service->get('foo')->from));
+		Assert::same(self::date('2020-12-30 12:00:00'), self::date($service->get('foo')->to));
+	}
+
+	public function testRelativeValidToIsCountedFromValidFrom(): void
+	{
+		$service = self::createService(new DateTime('2020-12-30 10:00:00'));
+
+		$service->set('int', 900, new DateTimeImmutable('2020-12-30 11:00:00'));
+		Assert::same(self::date('2020-12-30 11:15:00'), self::date($service->get('int')->to));
+
+		$service->set('interval', new DateInterval('PT15M'), 3_600);
+		Assert::same(self::date('2020-12-30 11:15:00'), self::date($service->get('interval')->to));
+
+		$service->set('past', 900, new DateTimeImmutable('2020-12-30 09:00:00'));
+		Assert::same(self::date('2020-12-30 10:15:00'), self::date($service->get('past')->to));
+	}
+
+	public function testValidFromAfterValidTo(): void
+	{
+		$service = self::createService(new DateTime('2020-12-30 10:00:00'));
+
+		Assert::exception(
+			static fn () => $service->set('foo', new DateTimeImmutable('2020-12-30 11:00:00'), new DateTimeImmutable('2020-12-30 12:00:00')),
+			LogicException::class,
+		);
+	}
+
+	private static function createService(DateTime $now): ValidityAwareCache
+	{
+		$clock = new ClockMutable($now);
+
+		return new ValidityAwareCache(new PsrCacheAdapter(new MemoryTtlStorage($clock)), $clock, new TimeRangeEncoder($clock));
 	}
 
 	private static function date(DateTimeImmutable|string|null $date): string
