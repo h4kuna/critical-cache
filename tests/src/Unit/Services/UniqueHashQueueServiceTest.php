@@ -58,7 +58,7 @@ final class UniqueHashQueueServiceTest extends TestCase
 		?DataSetEntity $dataSet,
 	): void
 	{
-		$cacheLock = new CacheLock(new PsrCacheAdapter(new MemoryTtlStorage(SystemClock::create())), new CriticalSectionMock());
+		$cacheLock = new CacheLock(new PsrCacheAdapter(new MemoryTtlStorage(SystemClock::create())), new CriticalSectionMock(), '');
 		$service = new UniqueHashQueueService($cacheLock, new UniqueValuesGeneratorService());
 
 		$uniqueGenerator = new UniqueValueServiceMock([

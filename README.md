@@ -53,7 +53,7 @@ $data = $cache->load('foo', function (Dependency $dependency): string {
 });
 ```
 
-Methods `set()`, `delete()` and `clear()` are locked as well. Use `synchronized()` if you need your own critical section.
+Methods `set()`, `delete()` and `clear()` are locked as well. Use `synchronized()` if you need your own critical section. Each namespace has its own locks. The lock is not reentrant, do not lock the same key of the same namespace again inside the callback, the process would wait for itself.
 
 ## Pool
 

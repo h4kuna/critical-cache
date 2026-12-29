@@ -62,7 +62,7 @@ final class CacheLockingFactory implements CacheLockingFactoryInterface
 
 	public function create(string $namespace = ''): CacheLocking
 	{
-		return new CacheLock($this->cacheFactory->create($namespace), $this->criticalSection);
+		return new CacheLock($this->cacheFactory->create($namespace), $this->criticalSection, $namespace);
 	}
 
 }

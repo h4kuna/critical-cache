@@ -38,7 +38,7 @@ if ($mode === 'redis') {
 	$criticalSection = new SymfonyCriticalSection(new LockFactory(new FlockStore($dir->dir('locks')->getDir())));
 }
 
-$cache = new CacheLock((new NetteCacheFactory($dir->dir('cache')))->create(), $criticalSection);
+$cache = new CacheLock((new NetteCacheFactory($dir->dir('cache')))->create(), $criticalSection, '');
 
 $value = $cache->load($key, static function () use ($path): string {
 	file_put_contents("$path/builds", getmypid() . "\n", FILE_APPEND | LOCK_EX);

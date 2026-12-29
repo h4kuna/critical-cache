@@ -15,6 +15,7 @@ final class CacheLock implements CacheLocking
 	public function __construct(
 		private CacheInterface $cache,
 		private CriticalSection $criticalSection,
+		private string $namespace,
 	)
 	{
 	}
@@ -35,7 +36,7 @@ final class CacheLock implements CacheLocking
 		Closure $callback,
 	)
 	{
-		return $this->criticalSection->synchronized(self::lockName($key), fn () => $callback($this->cache));
+		return $this->criticalSection->synchronized($this->lockName($key), fn () => $callback($this->cache));
 	}
 
 	/**
@@ -140,15 +141,15 @@ final class CacheLock implements CacheLocking
 		};
 
 		return $this->criticalSection->singleFlight(
-			self::lockName($key),
+			$this->lockName($key),
 			$build,
-			fn (): mixed => $this->cache->get($key) ?? $this->criticalSection->synchronized(self::lockName($key), $build),
+			fn (): mixed => $this->cache->get($key) ?? $this->criticalSection->synchronized($this->lockName($key), $build),
 		);
 	}
 
-	private static function lockName(string $key): string
+	private function lockName(string $key): string
 	{
-		return "_lock.$key";
+		return "_lock.$this->namespace:$key";
 	}
 
 }
