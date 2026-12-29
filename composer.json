@@ -17,14 +17,14 @@
     "psr/simple-cache": "^3.0"
   },
   "require-dev": {
-    "beste/clock": "^3.0",
+    "beste/clock": "^3.0 || ^4.0",
     "h4kuna/dir": "^0.1.7",
     "nette/caching": "^3.3.1",
     "nette/tester": "^2.4",
     "phpstan/phpstan": "^2.0",
     "phpstan/phpstan-deprecation-rules": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
-    "shipmonk/coding-standard": "^0.2",
+    "shipmonk/coding-standard": "^0.3",
     "symfony/lock": "^6.4 || ^7.0 || ^8.0",
     "tracy/tracy": "^2.9"
   },
@@ -57,6 +57,7 @@
     "tests": "vendor/bin/tester --colors 1 -s -C tests/src"
   },
   "suggest": {
+    "beste/clock": "As default implementation of PSR-20 clock.",
     "symfony/lock": "As default implementation of the critical section.",
     "ext-redis": "Wake up all waiting processes at once by RedisStreamNotifier.",
     "h4kuna/dir": "Default lock and cache need to create directories.",
