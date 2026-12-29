@@ -60,6 +60,13 @@ final class MemoryCache implements CacheInterface
 		DateInterval|int|null $ttl = null,
 	): bool
 	{
+		$seconds = Expire::after($ttl, $this->clock);
+		if ($seconds !== null) {
+			if ($seconds <= 0) {
+				return $this->delete($key); // PSR-16: zero or negative TTL deletes the item
+			}
+		}
+
 		$this->data[$key] = [self::KEY_VALUE => $value, self::KEY_EXPIRE => Expire::at($ttl, $this->clock)];
 
 		return true;
