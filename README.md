@@ -132,7 +132,15 @@ By default, [nette/caching](https://github.com/nette/caching) is used with its P
 
 ## [UseOneTimeService](src/Services/UseOneTimeService.php)
 
-The service stores a value, for example a token, which can be read only once.
+The service stores a value, for example a token, which can be read only once. Reading is locked by `CacheLocking`, so only one of parallel processes gets the value.
+
+```php
+use h4kuna\CriticalCache\Services\UseOneTimeService;
+
+/** @var \h4kuna\CriticalCache\Caching\ValidityAwareCache $validityAwareCache */
+/** @var \h4kuna\CriticalCache\PSR16\CacheLocking $cacheLocking */
+$useOneTimeService = new UseOneTimeService($validityAwareCache, $cacheLocking);
+```
 
 ```php
 /** @var \h4kuna\CriticalCache\Services\UseOneTimeService $useOneTimeService */
