@@ -6,6 +6,7 @@ use h4kuna\CriticalCache\Contracts\PauseAfterUseContract;
 use h4kuna\CriticalCache\Exceptions\LogicException;
 use h4kuna\CriticalCache\Interfaces\PauseServiceInterface;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
+use h4kuna\CriticalCache\Utils\CacheKey;
 use Psr\SimpleCache\CacheInterface;
 
 final readonly class PauseAfterUse implements PauseAfterUseContract
@@ -22,7 +23,7 @@ final readonly class PauseAfterUse implements PauseAfterUseContract
 	 */
 	public function execute(PauseServiceInterface $pauseService): void
 	{
-		$key = $pauseService::class;
+		$key = CacheKey::hash($pauseService::class);
 		do {
 			$value = $this->cacheLocking->synchronized($key, static function (CacheInterface $cache) use (
 				$key,
