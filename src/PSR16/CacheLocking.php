@@ -16,6 +16,7 @@ interface CacheLocking extends CacheInterface
 	 *
 	 * @template T
 	 *
+	 * @param-immediately-invoked-callable $callback
 	 * @throws LockFailedException
 	 */
 	public function load(
@@ -29,6 +30,7 @@ interface CacheLocking extends CacheInterface
 	 *
 	 * @template T
 	 *
+	 * @param-immediately-invoked-callable $callback
 	 * @throws LockFailedException
 	 */
 	public function synchronized(

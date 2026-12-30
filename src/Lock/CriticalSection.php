@@ -16,6 +16,7 @@ interface CriticalSection
 	 *
 	 * @template T
 	 *
+	 * @param-immediately-invoked-callable $callback
 	 * @throws LockFailedException
 	 */
 	public function synchronized(
@@ -34,6 +35,8 @@ interface CriticalSection
 	 *
 	 * @template T
 	 *
+	 * @param-immediately-invoked-callable $callback
+	 * @param-immediately-invoked-callable $afterWait
 	 * @throws LockFailedException
 	 */
 	public function singleFlight(

@@ -35,6 +35,7 @@ final class CacheLock implements CacheLocking
 	 *
 	 * @template T
 	 *
+	 * @param-immediately-invoked-callable $callback
 	 * @throws LockFailedException
 	 */
 	public function synchronized(
@@ -135,6 +136,7 @@ final class CacheLock implements CacheLocking
 	 *
 	 * @template T
 	 *
+	 * @param-immediately-invoked-callable $callback
 	 * @throws LockFailedException
 	 */
 	public function load(
