@@ -11,6 +11,8 @@ composer remove malkusch/lock
 composer require h4kuna/critical-cache:^3.0 symfony/lock
 ```
 
+The cache and the locks are still stored in the filesystem by default. Redis is optional.
+
 The stored cache stays valid, only `UniqueHashQueueService` generates new queues and `PauseAfterUse` forgets the running pause. Do not run v2 and v3 over the same cache at the same time, their locks do not see each other.
 
 ## Breaking changes
@@ -32,7 +34,7 @@ Own locks and own instances of `CacheLock`:
 ## New
 
 - `CacheLocking::load()` protects against the cache stampede. The callback runs in one process, the others wait and read its result.
-- `RedisStreamNotifier` wakes up all the waiting processes at once, it needs `ext-redis`.
+- `RedisStreamNotifier` wakes up all the waiting processes at once, it is optional and needs `ext-redis`.
 - `LockFailedException` is thrown when the storage of locks does not work. It implements `Psr\SimpleCache\CacheException`.
 - All exceptions are documented by `@throws`.
 - `nette/caching` 4, `beste/clock` 4 and `h4kuna/data-type` 4 are supported.
