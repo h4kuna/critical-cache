@@ -11,6 +11,7 @@ use Redis;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Lock\Store\RedisStore;
+use function assert;
 use function file_put_contents;
 use function getenv;
 use function getmypid;
@@ -27,6 +28,7 @@ require __DIR__ . '/../../../../vendor/autoload.php';
  *
  * usage: php worker.php <flock|redis> <dir> <key>
  */
+assert(isset($argv));
 [, $mode, $path, $key] = $argv;
 $dir = new Dir($path);
 
