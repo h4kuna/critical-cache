@@ -7,6 +7,8 @@ Part of the [h4kuna PHP libraries](https://github.com/h4kuna/library), see the o
 
 The library extends PSR-16 with locking, so only one process at a time can write to or delete from the cache.
 
+The changes between versions, including the upgrade to v3, are in the [changelog](changelog.md).
+
 ### Installation to project
 
 Requires PHP 8.2 or newer.
