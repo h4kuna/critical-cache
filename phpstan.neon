@@ -10,9 +10,23 @@ parameters:
 		check:
 			missingCheckedExceptionInThrows: true
 			tooWideThrowType: true
-		implicitThrows: false
-		checkedExceptionClasses:
-			- h4kuna\CriticalCache\Exceptions\RuntimeException
+		uncheckedExceptionClasses:
+			- LogicException
+			- Psr\SimpleCache\InvalidArgumentException # invalid key
+			- Random\RandomException # no source of randomness in the system
+	ignoreErrors:
+		- # @throws is not needed in tests
+			identifier: missingType.checkedException
+			path: tests/*
+			reportUnmatched: false
+		- # date is modified by a number or interval, it can not fail
+			message: '#throws checked exception Exception but#'
+			identifier: missingType.checkedException
+			paths:
+				- src/Caching/ValidityAwareCache.php
+				- src/PSR16/Expire.php
+				- src/Services/PauseService.php
 
 includes:
 	- vendor/phpstan/phpstan-strict-rules/rules.neon
+	- vendor/phpstan/phpstan-deprecation-rules/rules.neon

@@ -6,10 +6,10 @@ use h4kuna\CriticalCache\Contracts\UniqueHashQueueServiceContract;
 use h4kuna\CriticalCache\Contracts\UniqueValuesGeneratorServiceContract;
 use h4kuna\CriticalCache\Interfaces\UniqueValueServiceInterface;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
+use h4kuna\CriticalCache\Utils\CacheKey;
 use Psr\SimpleCache\CacheInterface;
 use function array_pop;
 use function count;
-use function get_object_vars;
 use function is_array;
 use function serialize;
 
@@ -77,10 +77,11 @@ final readonly class UniqueHashQueueService implements UniqueHashQueueServiceCon
 	): string
 	{
 		if ($dataSet === null) {
-			return $checkUniqueValue::class;
+			return CacheKey::hash($checkUniqueValue::class);
 		}
 
-		return $checkUniqueValue::class . serialize(get_object_vars($dataSet));
+		// unlike get_object_vars(), the cast contains also private and protected properties
+		return CacheKey::hash($checkUniqueValue::class . serialize((array) $dataSet));
 	}
 
 }

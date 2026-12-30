@@ -18,6 +18,13 @@ interface PauseServiceInterface
 	public function getCacheTtl(): DateInterval|int;
 
 	/**
+	 * The cache may keep the value longer than the pause lasts, for example nette FileStorage expires in whole seconds.
+	 *
+	 * @param T $value
+	 */
+	public function isPauseOver(mixed $value): bool;
+
+	/**
 	 * @param T $value
 	 * @return bool use default true
 	 */

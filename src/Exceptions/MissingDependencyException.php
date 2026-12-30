@@ -4,15 +4,16 @@ namespace h4kuna\CriticalCache\Exceptions;
 
 use Beste\Clock\SystemClock;
 use h4kuna\Dir\Dir;
-use Malkusch\Lock\Mutex\Mutex;
 use Nette\Caching\Storages\FileStorage;
-use RuntimeException;
+use Symfony\Component\Lock\LockFactory;
 use function class_exists;
-use function interface_exists;
 
 final class MissingDependencyException extends RuntimeException
 {
 
+	/**
+	 * @throws self
+	 */
 	public static function checkNetteCaching(): void
 	{
 		if (class_exists(FileStorage::class) === false) {
@@ -28,6 +29,9 @@ final class MissingDependencyException extends RuntimeException
 		return new self("Missing class \"$class\", you can install by: composer require $package");
 	}
 
+	/**
+	 * @throws self
+	 */
 	public static function checkH4kunaDir(): void
 	{
 		if (class_exists(Dir::class) === false) {
@@ -35,6 +39,9 @@ final class MissingDependencyException extends RuntimeException
 		}
 	}
 
+	/**
+	 * @throws self
+	 */
 	public static function checkBesteClock(): void
 	{
 		if (class_exists(SystemClock::class) === false) {
@@ -42,10 +49,13 @@ final class MissingDependencyException extends RuntimeException
 		}
 	}
 
-	public static function checkMalkuschLock(): void
+	/**
+	 * @throws self
+	 */
+	public static function checkSymfonyLock(): void
 	{
-		if (interface_exists(Mutex::class) === false) {
-			throw self::create(Mutex::class, 'malkusch/lock');
+		if (class_exists(LockFactory::class) === false) {
+			throw self::create(LockFactory::class, 'symfony/lock');
 		}
 	}
 

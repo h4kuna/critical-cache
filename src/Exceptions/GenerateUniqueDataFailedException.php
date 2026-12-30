@@ -2,8 +2,6 @@
 
 namespace h4kuna\CriticalCache\Exceptions;
 
-use RuntimeException;
-
 final class GenerateUniqueDataFailedException extends RuntimeException
 {
 

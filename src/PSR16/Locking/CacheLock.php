@@ -4,7 +4,8 @@ namespace h4kuna\CriticalCache\PSR16\Locking;
 
 use Closure;
 use DateInterval;
-use h4kuna\CriticalCache\Lock\LockOriginal;
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
+use h4kuna\CriticalCache\Lock\CriticalSection;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
 use h4kuna\CriticalCache\Utils\Dependency;
 use Psr\SimpleCache\CacheInterface;
@@ -14,11 +15,15 @@ final class CacheLock implements CacheLocking
 
 	public function __construct(
 		private CacheInterface $cache,
-		private LockOriginal $lockOriginal,
+		private CriticalSection $criticalSection,
+		private string $namespace,
 	)
 	{
 	}
 
+	/**
+	 * @throws LockFailedException
+	 */
 	public function clear(): bool
 	{
 		return $this->synchronized(__METHOD__, static fn (CacheInterface $cache): bool => $cache->clear());
@@ -29,13 +34,15 @@ final class CacheLock implements CacheLocking
 	 * @return T
 	 *
 	 * @template T
+	 *
+	 * @throws LockFailedException
 	 */
 	public function synchronized(
 		string $key,
 		Closure $callback,
 	)
 	{
-		return $this->lockOriginal->get("_lock.$key")->synchronized(fn () => $callback($this->cache));
+		return $this->criticalSection->synchronized($this->lockName($key), fn () => $callback($this->cache));
 	}
 
 	/**
@@ -65,6 +72,8 @@ final class CacheLock implements CacheLocking
 
 	/**
 	 * @param iterable<mixed, mixed> $values
+	 *
+	 * @throws LockFailedException
 	 */
 	public function setMultiple(
 		iterable $values,
@@ -80,6 +89,9 @@ final class CacheLock implements CacheLocking
 		return $return;
 	}
 
+	/**
+	 * @throws LockFailedException
+	 */
 	public function set(
 		string $key,
 		mixed $value,
@@ -91,6 +103,8 @@ final class CacheLock implements CacheLocking
 
 	/**
 	 * @param iterable<string> $keys
+	 *
+	 * @throws LockFailedException
 	 */
 	public function deleteMultiple(iterable $keys): bool
 	{
@@ -102,6 +116,9 @@ final class CacheLock implements CacheLocking
 		return $return;
 	}
 
+	/**
+	 * @throws LockFailedException
+	 */
 	public function delete(string $key): bool
 	{
 		return $this->synchronized($key, static fn (CacheInterface $cache): bool => $cache->delete($key));
@@ -117,6 +134,8 @@ final class CacheLock implements CacheLocking
 	 * @return T
 	 *
 	 * @template T
+	 *
+	 * @throws LockFailedException
 	 */
 	public function load(
 		string $key,
@@ -124,20 +143,31 @@ final class CacheLock implements CacheLocking
 	)
 	{
 		$data = $this->cache->get($key);
-		if ($data === null) {
-			return $this->synchronized($key, static function (CacheInterface $cache) use ($key, $callback): mixed {
-				$data = $cache->get($key);
-				if ($data === null) {
-					$dependency = new Dependency();
-					$data = $callback($dependency, $cache, $key);
-					$cache->set($key, $data, $dependency->ttl);
-				}
-
-				return $data;
-			});
+		if ($data !== null) {
+			return $data;
 		}
 
-		return $data;
+		$build = function () use ($key, $callback): mixed {
+			$data = $this->cache->get($key);
+			if ($data === null) {
+				$dependency = new Dependency();
+				$data = $callback($dependency, $this->cache, $key);
+				$this->cache->set($key, $data, $dependency->ttl);
+			}
+
+			return $data;
+		};
+
+		return $this->criticalSection->singleFlight(
+			$this->lockName($key),
+			$build,
+			fn (): mixed => $this->cache->get($key) ?? $this->criticalSection->synchronized($this->lockName($key), $build),
+		);
+	}
+
+	private function lockName(string $key): string
+	{
+		return "_lock.$this->namespace:$key";
 	}
 
 }

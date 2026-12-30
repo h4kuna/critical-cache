@@ -4,9 +4,11 @@ namespace h4kuna\CriticalCache\Tests\Unit\PSR16\Locking;
 
 use h4kuna\CriticalCache\PSR16\CacheLocking;
 use h4kuna\CriticalCache\PSR16\Locking\CacheLockingFactory;
+use h4kuna\CriticalCache\Tests\Mock\CriticalSectionSpy;
 use h4kuna\CriticalCache\Utils\Dependency;
 use Tester\Assert;
 use Tester\TestCase;
+use function array_unique;
 use function sleep;
 use function str_replace;
 
@@ -133,6 +135,18 @@ final class CacheLockTest extends TestCase
 		});
 		Assert::same(1, $count);
 		Assert::same('bar', $value);
+	}
+
+	public function testNamespacesDoNotShareLock(): void
+	{
+		$criticalSection = new CriticalSectionSpy(static function (): void {
+		});
+		$factory = new CacheLockingFactory(__DIR__ . '/../../../../temp/' . __FUNCTION__, $criticalSection);
+
+		$factory->create('a')->set('foo', 'one');
+		$factory->create('b')->set('foo', 'one');
+
+		Assert::count(2, array_unique($criticalSection->names));
 	}
 
 }

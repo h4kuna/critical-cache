@@ -13,7 +13,7 @@ abstract class RuntimeException extends PhpRuntimeException
 		?Throwable $previous = null,
 	)
 	{
-		parent::__construct($message, $previous === null ? 0 : $previous->getCode(), $previous);
+		parent::__construct($message, (int) $previous?->getCode(), $previous);
 	}
 
 }

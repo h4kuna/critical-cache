@@ -15,6 +15,9 @@ final class CachePoolFactory implements CachePoolFactoryInterface
 
 	private ClockInterface $clock;
 
+	/**
+	 * @throws MissingDependencyException
+	 */
 	public function __construct(
 		private PSR16CacheFactory $cacheFactory,
 		?ClockInterface $clock = null,
@@ -23,6 +26,9 @@ final class CachePoolFactory implements CachePoolFactoryInterface
 		$this->clock = $clock ?? self::createClock();
 	}
 
+	/**
+	 * @throws MissingDependencyException
+	 */
 	private static function createClock(): ClockInterface
 	{
 		MissingDependencyException::checkBesteClock();

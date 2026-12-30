@@ -3,6 +3,7 @@
 namespace h4kuna\CriticalCache\PSR16;
 
 use Closure;
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
 use h4kuna\CriticalCache\Utils\Dependency;
 use Psr\SimpleCache\CacheInterface;
 
@@ -14,6 +15,8 @@ interface CacheLocking extends CacheInterface
 	 * @return T
 	 *
 	 * @template T
+	 *
+	 * @throws LockFailedException
 	 */
 	public function load(
 		string $key,
@@ -25,6 +28,8 @@ interface CacheLocking extends CacheInterface
 	 * @return T
 	 *
 	 * @template T
+	 *
+	 * @throws LockFailedException
 	 */
 	public function synchronized(
 		string $key,

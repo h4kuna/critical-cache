@@ -68,6 +68,18 @@ final class MemoryCacheTest extends TestCase
 		Assert::same('c', $cache->get('forever'));
 	}
 
+	public function testNonPositiveTtlDeletesItem(): void
+	{
+		$cache = new MemoryCache(new ClockMutable());
+
+		foreach ([0, -1, new DateInterval('PT0S')] as $ttl) {
+			$cache->set('foo', 'old');
+			Assert::true($cache->set('foo', 'new', $ttl));
+			Assert::false($cache->has('foo'));
+			Assert::null($cache->get('foo'));
+		}
+	}
+
 }
 
 (new MemoryCacheTest())->run();

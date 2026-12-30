@@ -4,12 +4,12 @@ namespace h4kuna\CriticalCache\Tests\Mock;
 
 use h4kuna\CriticalCache\Interfaces\RandomGeneratorInterface;
 use Tester\Assert;
-use function chr;
 use function intdiv;
-use function ord;
 
 final class RandomGeneratorMock implements RandomGeneratorInterface
 {
+
+	private const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 	/**
 	 * @var int<0, max>
@@ -37,7 +37,7 @@ final class RandomGeneratorMock implements RandomGeneratorInterface
 	{
 		$letters = '';
 		do {
-			$letters = chr(ord('A') + $number % 26) . $letters;
+			$letters = self::LETTERS[$number % 26] . $letters;
 			$number = intdiv($number, 26) - 1;
 		} while ($number >= 0);
 
