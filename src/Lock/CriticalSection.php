@@ -3,6 +3,7 @@
 namespace h4kuna\CriticalCache\Lock;
 
 use Closure;
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
 
 interface CriticalSection
 {
@@ -14,6 +15,8 @@ interface CriticalSection
 	 * @return T
 	 *
 	 * @template T
+	 *
+	 * @throws LockFailedException
 	 */
 	public function synchronized(
 		string $name,
@@ -30,6 +33,8 @@ interface CriticalSection
 	 * @return T
 	 *
 	 * @template T
+	 *
+	 * @throws LockFailedException
 	 */
 	public function singleFlight(
 		string $name,

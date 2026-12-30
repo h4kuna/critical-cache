@@ -3,9 +3,12 @@
 namespace h4kuna\CriticalCache\Lock\Symfony;
 
 use Closure;
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
 use h4kuna\CriticalCache\Lock\CriticalSection;
 use h4kuna\CriticalCache\Lock\Notification\Notifier;
+use Symfony\Component\Lock\Exception\ExceptionInterface;
 use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\LockInterface;
 
 /**
  * Without the notifier the waiting processes take the lock one by one after it is released. Blocking stores
@@ -34,11 +37,11 @@ final class SymfonyCriticalSection implements CriticalSection
 	): mixed
 	{
 		$lock = $this->lockFactory->createLock($name, $this->ttl);
-		$lock->acquire(true);
+		self::acquire($lock, $name, true);
 		try {
 			return $callback();
 		} finally {
-			$lock->release();
+			self::release($lock, $name);
 		}
 	}
 
@@ -50,24 +53,55 @@ final class SymfonyCriticalSection implements CriticalSection
 	{
 		$listener = $this->notifier?->listen($name);
 		$lock = $this->lockFactory->createLock($name, $this->ttl);
-		if ($lock->acquire(false)) {
+		if (self::acquire($lock, $name, false)) {
 			try {
 				return $callback();
 			} finally {
-				$lock->release();
+				self::release($lock, $name);
 				// after release, so every process which failed to take the lock is already listening
 				$this->notifier?->notify($name);
 			}
 		}
 
 		if ($listener === null) {
-			$lock->acquire(true);
-			$lock->release();
+			self::acquire($lock, $name, true);
+			self::release($lock, $name);
 		} else {
 			$listener->wait($this->waitTimeout);
 		}
 
 		return $afterWait();
+	}
+
+	/**
+	 * @throws LockFailedException
+	 */
+	private static function acquire(
+		LockInterface $lock,
+		string $name,
+		bool $blocking,
+	): bool
+	{
+		try {
+			return $lock->acquire($blocking);
+		} catch (ExceptionInterface $e) {
+			throw LockFailedException::forAcquire($name, $e);
+		}
+	}
+
+	/**
+	 * @throws LockFailedException
+	 */
+	private static function release(
+		LockInterface $lock,
+		string $name,
+	): void
+	{
+		try {
+			$lock->release();
+		} catch (ExceptionInterface $e) {
+			throw LockFailedException::forRelease($name, $e);
+		}
 	}
 
 }

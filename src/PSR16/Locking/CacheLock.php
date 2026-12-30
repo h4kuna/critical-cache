@@ -4,6 +4,7 @@ namespace h4kuna\CriticalCache\PSR16\Locking;
 
 use Closure;
 use DateInterval;
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
 use h4kuna\CriticalCache\Lock\CriticalSection;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
 use h4kuna\CriticalCache\Utils\Dependency;
@@ -20,6 +21,9 @@ final class CacheLock implements CacheLocking
 	{
 	}
 
+	/**
+	 * @throws LockFailedException
+	 */
 	public function clear(): bool
 	{
 		return $this->synchronized(__METHOD__, static fn (CacheInterface $cache): bool => $cache->clear());
@@ -30,6 +34,8 @@ final class CacheLock implements CacheLocking
 	 * @return T
 	 *
 	 * @template T
+	 *
+	 * @throws LockFailedException
 	 */
 	public function synchronized(
 		string $key,
@@ -66,6 +72,8 @@ final class CacheLock implements CacheLocking
 
 	/**
 	 * @param iterable<mixed, mixed> $values
+	 *
+	 * @throws LockFailedException
 	 */
 	public function setMultiple(
 		iterable $values,
@@ -81,6 +89,9 @@ final class CacheLock implements CacheLocking
 		return $return;
 	}
 
+	/**
+	 * @throws LockFailedException
+	 */
 	public function set(
 		string $key,
 		mixed $value,
@@ -92,6 +103,8 @@ final class CacheLock implements CacheLocking
 
 	/**
 	 * @param iterable<string> $keys
+	 *
+	 * @throws LockFailedException
 	 */
 	public function deleteMultiple(iterable $keys): bool
 	{
@@ -103,6 +116,9 @@ final class CacheLock implements CacheLocking
 		return $return;
 	}
 
+	/**
+	 * @throws LockFailedException
+	 */
 	public function delete(string $key): bool
 	{
 		return $this->synchronized($key, static fn (CacheInterface $cache): bool => $cache->delete($key));
@@ -118,6 +134,8 @@ final class CacheLock implements CacheLocking
 	 * @return T
 	 *
 	 * @template T
+	 *
+	 * @throws LockFailedException
 	 */
 	public function load(
 		string $key,

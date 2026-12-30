@@ -2,6 +2,7 @@
 
 namespace h4kuna\CriticalCache\PSR16\Locking;
 
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
 use h4kuna\CriticalCache\Exceptions\MissingDependencyException;
 use h4kuna\CriticalCache\Lock\CriticalSection;
 use h4kuna\CriticalCache\Lock\Symfony\SymfonyCriticalSection;
@@ -10,7 +11,9 @@ use h4kuna\CriticalCache\PSR16\CacheLocking;
 use h4kuna\CriticalCache\PSR16\CacheLockingFactoryInterface;
 use h4kuna\CriticalCache\PSR16\PSR16CacheFactory;
 use h4kuna\Dir\Dir;
+use h4kuna\Dir\Exceptions\IOException;
 use h4kuna\Dir\TempDir;
+use Symfony\Component\Lock\Exception\ExceptionInterface;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
 
@@ -21,6 +24,11 @@ final class CacheLockingFactory implements CacheLockingFactoryInterface
 
 	private CriticalSection $criticalSection;
 
+	/**
+	 * @throws IOException
+	 * @throws LockFailedException
+	 * @throws MissingDependencyException
+	 */
 	public function __construct(
 		string|Dir|PSR16CacheFactory $cacheFactory,
 		?CriticalSection $criticalSection = null,
@@ -39,6 +47,9 @@ final class CacheLockingFactory implements CacheLockingFactoryInterface
 		}
 	}
 
+	/**
+	 * @throws MissingDependencyException
+	 */
 	private static function createTempDir(string|Dir $dir): Dir
 	{
 		MissingDependencyException::checkH4kunaDir();
@@ -46,6 +57,10 @@ final class CacheLockingFactory implements CacheLockingFactoryInterface
 		return $dir instanceof Dir ? $dir : new TempDir($dir);
 	}
 
+	/**
+	 * @throws IOException
+	 * @throws MissingDependencyException
+	 */
 	private static function createPSR16CacheFactory(Dir $dir): PSR16CacheFactory
 	{
 		MissingDependencyException::checkNetteCaching();
@@ -53,11 +68,23 @@ final class CacheLockingFactory implements CacheLockingFactoryInterface
 		return new NetteCacheFactory($dir->dir('h4kuna/cache'));
 	}
 
+	/**
+	 * @throws IOException
+	 * @throws LockFailedException
+	 * @throws MissingDependencyException
+	 */
 	private static function createCriticalSection(Dir $dir): CriticalSection
 	{
 		MissingDependencyException::checkSymfonyLock();
 
-		return new SymfonyCriticalSection(new LockFactory(new FlockStore($dir->dir('h4kuna/locks')->getDir())));
+		$locksDir = $dir->dir('h4kuna/locks')->getDir();
+		try {
+			$store = new FlockStore($locksDir);
+		} catch (ExceptionInterface $e) {
+			throw LockFailedException::fromStorage($e);
+		}
+
+		return new SymfonyCriticalSection(new LockFactory($store));
 	}
 
 	public function create(string $namespace = ''): CacheLocking

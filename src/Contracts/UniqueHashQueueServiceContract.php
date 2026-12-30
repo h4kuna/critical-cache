@@ -3,6 +3,7 @@
 namespace h4kuna\CriticalCache\Contracts;
 
 use h4kuna\CriticalCache\Exceptions\GenerateUniqueDataFailedException;
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
 use h4kuna\CriticalCache\Interfaces\UniqueValueServiceInterface;
 
 /**
@@ -18,6 +19,7 @@ interface UniqueHashQueueServiceContract
 	 * @return non-empty-string
 	 *
 	 * @throws GenerateUniqueDataFailedException
+	 * @throws LockFailedException
 	 */
 	public function execute(
 		UniqueValueServiceInterface $checkUniqueValue,
@@ -36,6 +38,7 @@ interface UniqueHashQueueServiceContract
 	 * @param T|null $dataSet
 	 *
 	 * @throws GenerateUniqueDataFailedException
+	 * @throws LockFailedException
 	 */
 	public function saveNewBatch(
 		UniqueValueServiceInterface $checkUniqueValue,

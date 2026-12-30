@@ -3,6 +3,7 @@
 namespace h4kuna\CriticalCache\Services;
 
 use h4kuna\CriticalCache\Contracts\PauseAfterUseContract;
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
 use h4kuna\CriticalCache\Exceptions\LogicException;
 use h4kuna\CriticalCache\Interfaces\PauseServiceInterface;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
@@ -20,6 +21,8 @@ final readonly class PauseAfterUse implements PauseAfterUseContract
 	 * @param PauseServiceInterface<T> $pauseService
 	 *
 	 * @template T
+	 *
+	 * @throws LockFailedException
 	 */
 	public function execute(PauseServiceInterface $pauseService): void
 	{

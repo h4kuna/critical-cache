@@ -2,9 +2,14 @@
 
 namespace h4kuna\CriticalCache\Tests\Unit\Lock;
 
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
 use h4kuna\CriticalCache\Lock\Symfony\SymfonyCriticalSection;
+use h4kuna\CriticalCache\Tests\Mock\BrokenStore;
 use h4kuna\CriticalCache\Tests\Mock\NotifierMock;
 use h4kuna\Dir\TempDir;
+use Psr\SimpleCache\CacheException;
+use Symfony\Component\Lock\Exception\LockAcquiringException;
+use Symfony\Component\Lock\Exception\LockStorageException;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
 use Tester\Assert;
@@ -52,6 +57,36 @@ final class SymfonyCriticalSectionTest extends TestCase
 		Assert::same('after wait', $value);
 		Assert::same(['listen a', 'wait 0.5'], $notifier->calls);
 		$lock->release();
+	}
+
+	public function testBrokenStoreThrowsLockFailed(): void
+	{
+		$criticalSection = new SymfonyCriticalSection(new LockFactory(new BrokenStore()));
+
+		$exception = Assert::exception(
+			static fn (): string => $criticalSection->synchronized('a', static fn (): string => 'foo'),
+			LockFailedException::class,
+			'Lock "a" can not be acquired.',
+		);
+		Assert::type(CacheException::class, $exception);
+		Assert::type(LockAcquiringException::class, $exception?->getPrevious());
+
+		Assert::exception(
+			static fn (): string => $criticalSection->singleFlight('b', static fn (): string => 'foo', static fn (): string => 'bar'),
+			LockFailedException::class,
+			'Lock "b" can not be acquired.',
+		);
+	}
+
+	public function testExceptionOfCallbackIsNotChanged(): void
+	{
+		$lockFactory = self::createLockFactory();
+		$criticalSection = new SymfonyCriticalSection($lockFactory);
+
+		Assert::exception(static function () use ($criticalSection): void {
+			$criticalSection->synchronized('a', static fn () => throw new LockStorageException('callback'));
+		}, LockStorageException::class, 'callback');
+		Assert::true($lockFactory->createLock('a')->acquire(false));
 	}
 
 	private static function createLockFactory(): LockFactory
